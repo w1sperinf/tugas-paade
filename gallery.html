@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gallery — Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--cyan:#00f0ff;--pink:#ff2d78;--purple:#7c3aed;--yellow:#ffd700;--dark:#03060f;--dark2:#070d1e;--glass:rgba(0,240,255,0.04);--glow-c:0 0 18px #00f0ff,0 0 50px rgba(0,240,255,.25);}
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+    body{background:var(--dark);color:#c0dff0;font-family:'Rajdhani',sans-serif;overflow-x:hidden;cursor:none;}
+    #cur{position:fixed;width:14px;height:14px;border:1.5px solid var(--cyan);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .12s,height .12s,border-color .2s;mix-blend-mode:screen;}
+    #cur-dot{position:fixed;width:3px;height:3px;background:var(--cyan);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);}
+    #bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;}
+    .grid-ov{position:fixed;inset:0;z-index:1;pointer-events:none;background-image:linear-gradient(rgba(0,240,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.03) 1px,transparent 1px);background-size:50px 50px;animation:gridMove 25s linear infinite;}
+    @keyframes gridMove{to{background-position:0 50px;}}
+    .scanlines{position:fixed;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.08) 3px,rgba(0,0,0,.08) 4px);}
+
+    #loader{position:fixed;inset:0;z-index:2000;background:var(--dark);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;transition:opacity .8s 1.2s,visibility .8s 1.2s;}
+    #loader.hide{opacity:0;visibility:hidden;}
+    .ld-logo{font-family:'Orbitron',sans-serif;font-size:2rem;font-weight:900;color:var(--cyan);text-shadow:var(--glow-c);letter-spacing:.3em;}
+    .ld-line{width:260px;height:1px;background:rgba(0,240,255,.15);position:relative;overflow:hidden;}
+    .ld-fill{position:absolute;top:0;left:0;height:100%;background:linear-gradient(90deg,var(--cyan),var(--pink));animation:ldFill 1.4s ease-out forwards;}
+    @keyframes ldFill{from{width:0}to{width:100%}}
+    .ld-status{font-family:'Share Tech Mono',monospace;font-size:.72rem;color:#4a7a8a;letter-spacing:.2em;animation:blink 1s step-end infinite;}
+    @keyframes blink{50%{opacity:.2}}
+
+    nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;justify-content:space-between;align-items:center;padding:1rem 4rem;background:linear-gradient(180deg,rgba(3,6,15,.95) 0%,transparent 100%);border-bottom:1px solid rgba(0,240,255,.08);}
+    .nav-brand{font-family:'Orbitron',sans-serif;font-size:1.2rem;font-weight:900;color:var(--cyan);text-shadow:var(--glow-c);letter-spacing:.2em;text-decoration:none;}
+    .nav-brand em{color:var(--pink);font-style:normal;}
+    .nav-menu{display:flex;gap:0;list-style:none;}
+    .nav-menu li a{font-family:'Share Tech Mono',monospace;font-size:.72rem;color:#5a8fa0;text-decoration:none;padding:.6rem 1.4rem;display:block;letter-spacing:.15em;text-transform:uppercase;border:1px solid transparent;transition:all .25s;}
+    .nav-menu li a:hover,.nav-menu li a.active{color:var(--cyan);border-color:rgba(0,240,255,.25);background:rgba(0,240,255,.05);text-shadow:var(--glow-c);}
+
+    .page-header{position:relative;z-index:10;padding:9rem 10vw 3rem;text-align:center;}
+    .ph-tag{font-family:'Share Tech Mono',monospace;font-size:.68rem;color:var(--pink);letter-spacing:.3em;text-transform:uppercase;margin-bottom:.8rem;}
+    .ph-title{font-family:'Orbitron',sans-serif;font-size:clamp(2rem,5vw,4rem);font-weight:900;color:#fff;text-shadow:0 0 30px rgba(0,240,255,.3);}
+    .ph-title span{color:var(--cyan);}
+    .ph-line{width:80px;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);margin:1rem auto 0;}
+    .ph-sub{font-family:'Share Tech Mono',monospace;font-size:.7rem;color:#4a7a8a;letter-spacing:.15em;margin-top:.8rem;}
+
+    /* FILTER */
+    .filter-wrap{position:relative;z-index:10;display:flex;justify-content:center;gap:.6rem;flex-wrap:wrap;padding:0 10vw 2.5rem;}
+    .filter-btn{
+      font-family:'Share Tech Mono',monospace;font-size:.65rem;letter-spacing:.15em;
+      padding:.45rem 1.2rem;border:1px solid rgba(0,240,255,.2);
+      background:transparent;color:#5a8090;cursor:none;
+      clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%);
+      transition:all .25s;
+    }
+    .filter-btn:hover,.filter-btn.active{color:var(--cyan);border-color:rgba(0,240,255,.5);background:rgba(0,240,255,.07);text-shadow:var(--glow-c);}
+
+    /* GALLERY GRID */
+    .gallery-wrap{position:relative;z-index:10;padding:0 8vw 6rem;}
+    .gallery-grid{
+      columns:3 280px; column-gap:1.2rem;
+    }
+    .g-item{
+      break-inside:avoid;
+      margin-bottom:1.2rem;
+      position:relative;
+      border:1px solid rgba(0,240,255,.12);
+      background:rgba(0,240,255,.03);
+      overflow:hidden;
+      cursor:none;
+      clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+      transition:all .35s;
+    }
+    .g-item:hover{border-color:rgba(0,240,255,.4);box-shadow:0 8px 40px rgba(0,240,255,.1);transform:translateY(-4px);}
+    .g-item:hover .g-overlay{opacity:1;}
+    .g-item:hover .g-img{transform:scale(1.06);}
+
+    /* placeholder image using canvas-like CSS art */
+    .g-img{
+      width:100%; display:block;
+      transition:transform .5s ease;
+      background:linear-gradient(135deg,#0a1628,#070d1e);
+    }
+    .g-placeholder{
+      width:100%;
+      display:flex;align-items:center;justify-content:center;
+      flex-direction:column;gap:.5rem;
+      font-size:2.5rem;
+      transition:transform .5s ease;
+      background:linear-gradient(135deg,#0a1628 0%,#12082a 100%);
+      position:relative;overflow:hidden;
+    }
+    .g-placeholder::before{
+      content:'';position:absolute;inset:0;
+      background:linear-gradient(135deg,rgba(0,240,255,.05),transparent 60%,rgba(255,45,120,.05));
+    }
+    .g-placeholder-label{font-family:'Share Tech Mono',monospace;font-size:.6rem;color:#3a6070;letter-spacing:.1em;z-index:1;}
+    .g-placeholder-emoji{font-size:2.8rem;z-index:1;filter:drop-shadow(0 0 8px var(--cyan));}
+
+    .g-overlay{
+      position:absolute;inset:0;
+      background:linear-gradient(180deg,transparent 40%,rgba(3,6,15,.9) 100%);
+      opacity:0;transition:opacity .35s;
+      display:flex;flex-direction:column;justify-content:flex-end;padding:1.2rem;
+    }
+    .g-title{font-family:'Orbitron',sans-serif;font-size:.75rem;font-weight:700;color:#fff;margin-bottom:.2rem;}
+    .g-cat{font-family:'Share Tech Mono',monospace;font-size:.58rem;color:var(--cyan);letter-spacing:.1em;text-transform:uppercase;}
+    .g-num{
+      position:absolute;top:.7rem;right:.7rem;
+      font-family:'Share Tech Mono',monospace;font-size:.6rem;
+      color:rgba(0,240,255,.5);letter-spacing:.05em;
+    }
+    .g-corner{position:absolute;top:0;right:0;width:14px;height:14px;border-left:1px solid rgba(0,240,255,.25);border-bottom:1px solid rgba(0,240,255,.25);}
+
+    /* LIGHTBOX */
+    #lightbox{
+      position:fixed;inset:0;z-index:3000;
+      background:rgba(3,6,15,.96);
+      display:none;align-items:center;justify-content:center;
+      backdrop-filter:blur(10px);
+    }
+    #lightbox.open{display:flex;}
+    .lb-inner{
+      position:relative;max-width:800px;width:90vw;
+      border:1px solid rgba(0,240,255,.2);
+      clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px));
+      overflow:hidden;
+    }
+    #lb-img{width:100%;display:block;max-height:75vh;object-fit:contain;background:#070d1e;}
+    #lb-placeholder{
+      width:100%;min-height:340px;
+      display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1rem;
+      background:linear-gradient(135deg,#0a1628,#12082a);
+      font-size:5rem;
+    }
+    .lb-info{padding:1.2rem 1.5rem;background:rgba(0,240,255,.03);border-top:1px solid rgba(0,240,255,.1);}
+    .lb-title{font-family:'Orbitron',sans-serif;font-size:.9rem;font-weight:700;color:#fff;}
+    .lb-cat{font-family:'Share Tech Mono',monospace;font-size:.62rem;color:var(--cyan);letter-spacing:.1em;margin-top:.2rem;}
+    .lb-close{
+      position:absolute;top:1rem;right:1rem;
+      font-family:'Orbitron',sans-serif;font-size:.65rem;color:var(--pink);
+      background:rgba(255,45,120,.1);border:1px solid rgba(255,45,120,.3);
+      padding:.35rem .8rem;cursor:none;letter-spacing:.1em;
+      transition:all .25s;
+    }
+    .lb-close:hover{background:rgba(255,45,120,.2);}
+
+    footer{position:relative;z-index:10;padding:2rem 4rem;border-top:1px solid rgba(0,240,255,.08);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;}
+    .ft-brand{font-family:'Orbitron',sans-serif;font-size:1rem;font-weight:900;color:var(--cyan);text-shadow:var(--glow-c);text-decoration:none;letter-spacing:.2em;}
+    .ft-brand em{color:var(--pink);font-style:normal;}
+    .ft-links{display:flex;gap:1.5rem;list-style:none;}
+    .ft-links a{font-family:'Share Tech Mono',monospace;font-size:.65rem;color:#3a6070;text-decoration:none;letter-spacing:.1em;transition:color .25s;}
+    .ft-links a:hover{color:var(--cyan);}
+    .ft-copy{font-family:'Share Tech Mono',monospace;font-size:.62rem;color:#2a4050;letter-spacing:.1em;width:100%;text-align:center;margin-top:.5rem;}
+
+    .rev{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease;}
+    .rev.on{opacity:1;transform:translateY(0);}
+    @media(max-width:900px){nav{padding:.9rem 1.5rem;}.nav-menu{display:none;}.gallery-grid{columns:2 180px;}.gallery-wrap{padding:0 4vw 4rem;}footer{padding:1.5rem 2rem;}}
+    @media(max-width:500px){.gallery-grid{columns:1;}  }
+  </style>
+</head>
+<body>
+<div id="cur"></div><div id="cur-dot"></div>
+<canvas id="bg-canvas"></canvas>
+<div class="grid-ov"></div>
+<div class="scanlines"></div>
+
+<div id="loader">
+  <div class="ld-logo">GALLERY_</div>
+  <div class="ld-line"><div class="ld-fill"></div></div>
+  <div class="ld-status">loading visual archive...</div>
+</div>
+
+<nav>
+  <a href="index.html" class="nav-brand">PORT<em>FOLIO</em></a>
+  <ul class="nav-menu">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="cv.html">CV</a></li>
+    <li><a href="gallery.html" class="active">Gallery</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+</nav>
+
+<div class="page-header">
+  <p class="ph-tag rev">// Yoga  Archive</p>
+  <h1 class="ph-title rev">My <span>Gallery</span></h1>
+  <div class="ph-line rev"></div>
+  <p class="ph-sub rev">foto yang dimana pasti kangen. someday...</p>
+</div>
+
+<!-- FILTER -->
+<div class="filter-wrap rev">
+  <button class="filter-btn active" data-filter="all">Semua</button>
+  <button class="filter-btn" data-filter="My Foto Gua">My Foto Gua</button>
+  <button class="filter-btn" data-filter="Roblox">Roblox</button>
+  <button class="filter-btn" data-filter="Teman-Teman">Teman-Teman</button>
+  <button class="filter-btn" data-filter="Random">Random</button>
+</div>
+
+<!-- GALLERY -->
+<div class="gallery-wrap">
+  <div class="gallery-grid" id="gallery">
+
+    <!-- CARA PAKAI:
+    Ganti <div class="g-placeholder"> dengan <img src="foto.jpg" class="g-img"/> -->
+
+    <div class="g-item rev" data-cat="My Foto Gua" data-title="Nerd" data-lb="🎨" data-img="IMG-20260101-WA0984.jpg">
+    <img src="IMG-20260101-WA0984.jpg" class="g-img" style="height:260px; object-fit:cover;"/>
+      <div class="g-num">#001</div>
+      <div class="g-corner"></div>
+      <div class="g-overlay"><div class="g-title">Nerd</div><div class="g-cat">My Foto Gua</div></div>
+    </div>
+
+    <div class="g-item rev" data-cat="Roblox" data-title="Evade" data-lb="📸" data-img="RobloxScreenShot20260114_202230431.png">
+     <img src="RobloxScreenShot20260114_202230431.png" class="g-img" style="height:260px; object-fit:cover;"/>
+      <div class="g-num">#009</div>
+      <div class="g-corner"></div>
+      <div class="g-overlay"><div class="g-title">Evade</div><div class="g-cat">Roblox</div></div>
+    </div>
+
+    <div class="g-item rev" data-cat="Teman-Teman" data-title="Bukber" data-lb="🔬" data-img="IMG-20260316-WA0333.jpg">
+     <img src="IMG-20260316-WA0333.jpg" class="g-img" style="height:260px; object-fit:cover;"/>
+      <div class="g-corner"></div>
+      <div class="g-overlay"><div class="g-title">Bukber</div><div class="g-cat">Teman-Teman</div></div>
+    </div>
+
+    <div class="g-item rev" data-cat="My Foto Gua" data-title="Valentine" data-lb="🖼️" data-img="IMG-20260215-WA0150.jpg">
+     <img src="IMG-20260215-WA0150.jpg" class="g-img" style="height:260px; object-fit:cover;"/>
+      <div class="g-corner"></div>
+      <div class="g-overlay"><div class="g-title">Valentine</div><div class="g-cat">My Foto Gua</div></div>
+    </div>
+
+    <div class="g-item rev" data-cat="Roblox" data-title="Catalog Avatar" data-lb="👥" data-img="RobloxScreenShot20260114_211124673.png">
+      <img src="RobloxScreenShot20260114_211124673.png" class="g-img" style="height:260px; object-fit:cover;"/>
+      <div class="g-num">#009</div>
+      <div class="g-num">#005</div>
+      <div class="g-corner"></div>
+      <div class="g-overlay"><div class="g-title">Catalog Avatar</div><div class="g-cat">Roblox</div></div>
+    </div>
+
+    <div class="g-item rev" data-cat="Random" data-title="wen a luk at u" data-lb="🏆" data-img="840e08cf867f9ed8bddb7644da5ae7ba.webp.jpg">
+       <img src="840e08cf867f9ed8bddb7644da5ae7ba.webp.jpg" class="g-img" style="height:260px; object-fit:cover;"/>
+      <div class="g-corner"></div>
+      <div class="g-overlay"><div class="g-title">wen a luk at u</div><div class="g-cat">Random</div></div>
+    </div>
+
+    <div class="g-item rev" data-cat="Teman-Teman" data-title="Classmeet" data-lb="📊" data-img="IMG-20241219-WA01151.jpg">
+     <img src="IMG-20241219-WA01151.jpg" class="g-img" style="height:260px; object-fit:cover;"/>
+      <div class="g-num">#007</div>
+      <div class="g-corner"></div>
+      <div class="g-overlay"><div class="g-title">Classmeet</div><div class="g-cat">Teman-Teman</div></div>
+    </div>
+
+    <div class="g-item rev" data-cat="My Foto Gua" data-title="Izin" data-lb="✏️" data-img="WhatsApp Image 2026-05-27 at 21.49.09.jpeg">
+      <img src="WhatsApp Image 2026-05-27 at 21.49.09.jpeg" class="g-img" style="height:260px; object-fit:cover;"/>
+      <div class="g-num">#008</div>
+      <div class="g-corner"></div>
+      <div class="g-overlay"><div class="g-title">Izin</div><div class="g-cat">My Foto Gua</div></div>
+    </div>
+
+    <div class="g-item rev" data-cat="Roblox" data-title="Blade Ball" data-lb="🎨" data-img="RobloxScreenShot20260213_164421473.png">
+      <img src="RobloxScreenShot20260213_164421473.png" class="g-img" style="height:260px; object-fit:cover;"/>
+      <div class="g-num">#009</div>
+      <div class="g-corner"></div>
+      <div class="g-overlay"><div class="g-title">Blade Ball</div><div class="g-cat">Roblox</div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div id="lightbox">
+  <div class="lb-inner">
+    <div id="lb-placeholder"></div>
+    <div class="lb-info">
+      <div class="lb-title" id="lb-title">—</div>
+      <div class="lb-cat" id="lb-cat">—</div>
+    </div>
+    <button class="lb-close" id="lb-close">✕ TUTUP</button>
+  </div>
+</div>
+
+<footer>
+  <a href="index.html" class="ft-brand">PORT<em>FOLIO</em></a>
+  <ul class="ft-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="cv.html">CV</a></li>
+    <li><a href="gallery.html">Gallery</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+</footer>
+
+<script>
+window.addEventListener('load',()=>setTimeout(()=>document.getElementById('loader').classList.add('hide'),1600));
+const cur=document.getElementById('cur'),dot=document.getElementById('cur-dot');
+document.addEventListener('mousemove',e=>{cur.style.left=dot.style.left=e.clientX+'px';cur.style.top=dot.style.top=e.clientY+'px';});
+document.querySelectorAll('a,button,.g-item').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='36px';cur.style.height='36px';cur.style.borderColor='var(--pink)';});
+  el.addEventListener('mouseleave',()=>{cur.style.width='';cur.style.height='';cur.style.borderColor='';});
+});
+
+// PARTICLES
+const cv2=document.getElementById('bg-canvas'),cx=cv2.getContext('2d');
+let W,H;function resize(){W=cv2.width=innerWidth;H=cv2.height=innerHeight;}resize();window.addEventListener('resize',resize);
+const pts=Array.from({length:55},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.2+.3,a:Math.random()*.4+.1,col:Math.random()>.5?'0,240,255':'255,45,120'}));
+function draw(){cx.clearRect(0,0,W,H);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;cx.beginPath();cx.arc(p.x,p.y,p.r,0,Math.PI*2);cx.fillStyle=`rgba(${p.col},${p.a})`;cx.fill();});requestAnimationFrame(draw);}draw();
+
+// REVEAL
+const revEls=document.querySelectorAll('.rev');
+const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('on');});},{threshold:.08});
+revEls.forEach(el=>obs.observe(el));
+
+// FILTER
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const f=btn.dataset.filter;
+    document.querySelectorAll('.g-item').forEach(item=>{
+      if(f==='all'||item.dataset.cat===f){item.style.display='';} else{item.style.display='none';}
+    });
+  });
+});
+
+// LIGHTBOX
+const lb=document.getElementById('lightbox');
+const lbPh=document.getElementById('lb-placeholder');
+const lbTitle=document.getElementById('lb-title');
+const lbCat=document.getElementById('lb-cat');
+
+document.querySelectorAll('.g-item').forEach(item=>{
+  item.addEventListener('click',()=>{
+    lbPh.style.cssText='width:100%;min-height:340px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1rem;background:linear-gradient(135deg,#0a1628,#12082a);font-size:5rem;';
+    lbPh.innerHTML = `<img src="${item.dataset.img}" style="width:100%; max-height:75vh; object-fit:contain; display:block;"/>`;
+    lbTitle.textContent=item.dataset.title;
+    lbCat.textContent=item.dataset.cat.toUpperCase();
+    lb.classList.add('open');
+  });
+});
+document.getElementById('lb-close').addEventListener('click',()=>lb.classList.remove('open'));
+lb.addEventListener('click',e=>{if(e.target===lb)lb.classList.remove('open');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('open');});
+</script>
+</body>
+</html>

@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CV — Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --cyan:#00f0ff; --pink:#ff2d78; --purple:#7c3aed; --yellow:#ffd700;
+      --dark:#03060f; --dark2:#070d1e; --glass:rgba(0,240,255,0.04);
+      --glow-c:0 0 18px #00f0ff,0 0 50px rgba(0,240,255,.25);
+      --glow-p:0 0 18px #ff2d78,0 0 50px rgba(255,45,120,.25);
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    html{scroll-behavior:smooth;}
+    body{background:var(--dark);color:#c0dff0;font-family:'Rajdhani',sans-serif;overflow-x:hidden;cursor:none;}
+
+    #cur{position:fixed;width:14px;height:14px;border:1.5px solid var(--cyan);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .12s,height .12s,border-color .2s;mix-blend-mode:screen;}
+    #cur-dot{position:fixed;width:3px;height:3px;background:var(--cyan);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);}
+
+    #bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;}
+    .grid-ov{position:fixed;inset:0;z-index:1;pointer-events:none;background-image:linear-gradient(rgba(0,240,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.03) 1px,transparent 1px);background-size:50px 50px;animation:gridMove 25s linear infinite;}
+    @keyframes gridMove{to{background-position:0 50px;}}
+    .scanlines{position:fixed;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.08) 3px,rgba(0,0,0,.08) 4px);}
+
+    /* LOADER */
+    #loader{position:fixed;inset:0;z-index:2000;background:var(--dark);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;transition:opacity .8s 1.2s,visibility .8s 1.2s;}
+    #loader.hide{opacity:0;visibility:hidden;}
+    .ld-logo{font-family:'Orbitron',sans-serif;font-size:2rem;font-weight:900;color:var(--cyan);text-shadow:var(--glow-c);letter-spacing:.3em;}
+    .ld-line{width:260px;height:1px;background:rgba(0,240,255,.15);position:relative;overflow:hidden;}
+    .ld-fill{position:absolute;top:0;left:0;height:100%;background:linear-gradient(90deg,var(--cyan),var(--pink));animation:ldFill 1.4s ease-out forwards;}
+    @keyframes ldFill{from{width:0}to{width:100%}}
+    .ld-status{font-family:'Share Tech Mono',monospace;font-size:.72rem;color:#4a7a8a;letter-spacing:.2em;animation:blink 1s step-end infinite;}
+    @keyframes blink{50%{opacity:.2}}
+
+    /* NAV */
+    nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;justify-content:space-between;align-items:center;padding:1rem 4rem;background:linear-gradient(180deg,rgba(3,6,15,.95) 0%,transparent 100%);border-bottom:1px solid rgba(0,240,255,.08);}
+    .nav-brand{font-family:'Orbitron',sans-serif;font-size:1.2rem;font-weight:900;color:var(--cyan);text-shadow:var(--glow-c);letter-spacing:.2em;text-decoration:none;}
+    .nav-brand em{color:var(--pink);font-style:normal;}
+    .nav-menu{display:flex;gap:0;list-style:none;}
+    .nav-menu li a{font-family:'Share Tech Mono',monospace;font-size:.72rem;color:#5a8fa0;text-decoration:none;padding:.6rem 1.4rem;display:block;letter-spacing:.15em;text-transform:uppercase;border:1px solid transparent;transition:all .25s;}
+    .nav-menu li a:hover,.nav-menu li a.active{color:var(--cyan);border-color:rgba(0,240,255,.25);background:rgba(0,240,255,.05);text-shadow:var(--glow-c);}
+
+    /* PAGE HEADER */
+    .page-header{position:relative;z-index:10;padding:9rem 10vw 4rem;text-align:center;}
+    .ph-tag{font-family:'Share Tech Mono',monospace;font-size:.68rem;color:var(--pink);letter-spacing:.3em;text-transform:uppercase;margin-bottom:.8rem;}
+    .ph-title{font-family:'Orbitron',sans-serif;font-size:clamp(2rem,5vw,4rem);font-weight:900;color:#fff;text-shadow:0 0 30px rgba(0,240,255,.3);}
+    .ph-title span{color:var(--cyan);}
+    .ph-line{width:80px;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);margin:1rem auto 0;}
+
+    /* MAIN CV LAYOUT */
+    .cv-wrap{position:relative;z-index:10;display:grid;grid-template-columns:300px 1fr;gap:2.5rem;padding:2rem 10vw 6rem;max-width:1200px;margin:0 auto;}
+
+    /* LEFT COLUMN */
+    .cv-left{display:flex;flex-direction:column;gap:1.5rem;}
+
+    /* PHOTO CARD */
+    .photo-card{
+      border:1px solid rgba(0,240,255,.2);
+      background:var(--glass);
+      padding:2rem 1.5rem;
+      clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px));
+      text-align:center;
+      position:relative;
+    }
+    .photo-frame{
+      position:relative; width:160px; height:160px;
+      margin:0 auto 1.2rem;
+    }
+    .photo-ring{
+      position:absolute;inset:-6px;border-radius:50%;
+      border:2px solid transparent;
+      background:linear-gradient(var(--dark2),var(--dark2)) padding-box,
+                  linear-gradient(135deg,var(--cyan),var(--pink)) border-box;
+      animation:spin 8s linear infinite;
+    }
+    .photo-ring2{position:absolute;inset:2px;border-radius:50%;border:1px dashed rgba(0,240,255,.2);animation:spin 5s linear infinite reverse;}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .photo-img{
+      width:160px;height:160px;border-radius:50%;
+      object-fit:cover;
+      display:block;
+      border:3px solid rgba(0,240,255,.15);
+      position:relative;z-index:1;
+      background:linear-gradient(135deg,#0a1628,#1a0030);
+    }
+    /* placeholder when no image */
+    .photo-placeholder{
+      width:160px;height:160px;border-radius:50%;
+      background:linear-gradient(135deg,#0d1f3c,#1a0030);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      font-size:3.5rem;z-index:1;position:relative;
+      border:3px solid rgba(0,240,255,.15);
+      box-shadow:0 0 30px rgba(0,240,255,.1);
+    }
+    .photo-placeholder span{font-family:'Share Tech Mono',monospace;font-size:.55rem;color:#3a6070;letter-spacing:.1em;margin-top:.3rem;}
+    .photo-name{font-family:'Orbitron',sans-serif;font-size:1.1rem;font-weight:900;color:#fff;text-shadow:var(--glow-c);margin-bottom:.2rem;}
+    .photo-role{font-family:'Share Tech Mono',monospace;font-size:.65rem;color:var(--pink);letter-spacing:.15em;text-transform:uppercase;}
+
+    /* INFO BOX */
+    .info-box{
+      border:1px solid rgba(0,240,255,.15);background:var(--glass);
+      clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+    }
+    .ib-header{
+      padding:.7rem 1.2rem;
+      border-bottom:1px solid rgba(0,240,255,.1);
+      display:flex;align-items:center;gap:.6rem;
+    }
+    .ib-dot{width:6px;height:6px;background:var(--cyan);border-radius:50%;box-shadow:var(--glow-c);}
+    .ib-title{font-family:'Orbitron',sans-serif;font-size:.7rem;font-weight:700;color:var(--cyan);letter-spacing:.15em;text-transform:uppercase;}
+    .ib-body{padding:.8rem 1.2rem;display:flex;flex-direction:column;gap:.6rem;}
+    .ib-row{display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem;}
+    .ib-label{font-family:'Share Tech Mono',monospace;font-size:.6rem;color:#3a6070;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;padding-top:.05rem;}
+    .ib-val{font-size:.82rem;color:#9cc8d8;text-align:right;line-height:1.4;}
+
+    /* SKILL BARS */
+    .skill-item{margin-bottom:.9rem;}
+    .sk-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.35rem;}
+    .sk-name{font-family:'Rajdhani',sans-serif;font-size:.82rem;font-weight:600;color:#9cc8d8;letter-spacing:.05em;}
+    .sk-pct{font-family:'Share Tech Mono',monospace;font-size:.62rem;color:var(--cyan);}
+    .sk-bar{height:4px;background:rgba(0,240,255,.1);border-radius:2px;overflow:hidden;}
+    .sk-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));border-radius:2px;transform-origin:left;transform:scaleX(0);transition:transform 1s ease;}
+    .sk-fill.anim{transform:scaleX(1);}
+
+    /* RIGHT COLUMN */
+    .cv-right{display:flex;flex-direction:column;gap:2rem;}
+
+    .cv-section{
+      border:1px solid rgba(0,240,255,.12);
+      background:rgba(0,240,255,.02);
+      clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%);
+      overflow:hidden;
+    }
+    .cs-header{
+      padding:1rem 1.5rem;
+      background:rgba(0,240,255,.04);
+      border-bottom:1px solid rgba(0,240,255,.1);
+      display:flex;align-items:center;gap:.8rem;
+    }
+    .cs-icon{font-size:1.1rem;}
+    .cs-title{font-family:'Orbitron',sans-serif;font-size:.8rem;font-weight:700;color:var(--cyan);letter-spacing:.15em;text-transform:uppercase;}
+    .cs-body{padding:1.5rem;}
+
+    /* TIMELINE */
+    .timeline{display:flex;flex-direction:column;gap:1.5rem;}
+    .tl-item{display:grid;grid-template-columns:90px 1fr;gap:1rem;position:relative;}
+    .tl-item::before{content:'';position:absolute;left:90px;top:8px;bottom:-1.5rem;width:1px;background:linear-gradient(180deg,rgba(0,240,255,.3),transparent);}
+    .tl-item:last-child::before{display:none;}
+    .tl-year{font-family:'Share Tech Mono',monospace;font-size:.65rem;color:var(--pink);letter-spacing:.1em;padding-top:.1rem;text-align:right;}
+    .tl-dot{position:absolute;left:calc(90px - 4px);top:6px;width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:var(--glow-c);}
+    .tl-content{padding-left:.8rem;}
+    .tl-title{font-family:'Orbitron',sans-serif;font-size:.82rem;font-weight:700;color:#fff;margin-bottom:.2rem;}
+    .tl-place{font-family:'Share Tech Mono',monospace;font-size:.65rem;color:#4a7a8a;letter-spacing:.08em;margin-bottom:.4rem;}
+    .tl-desc{font-size:.85rem;color:#6a9aaa;line-height:1.6;}
+
+    /* ACHIEVEMENT */
+    .ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem;}
+    .ach-item{
+      border:1px solid rgba(255,215,0,.2);
+      background:rgba(255,215,0,.03);
+      padding:1rem;
+      clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);
+      transition:all .3s;
+    }
+    .ach-item:hover{border-color:rgba(255,215,0,.5);background:rgba(255,215,0,.06);transform:translateY(-3px);}
+    .ach-icon{font-size:1.8rem;margin-bottom:.5rem;}
+    .ach-title{font-family:'Orbitron',sans-serif;font-size:.7rem;font-weight:700;color:var(--yellow);margin-bottom:.3rem;}
+    .ach-desc{font-size:.78rem;color:#7a8a6a;line-height:1.5;}
+
+    /* ORGS */
+    .org-list{display:flex;flex-direction:column;gap:1rem;}
+    .org-item{display:flex;align-items:center;gap:1rem;padding:.8rem 1rem;border:1px solid rgba(124,58,237,.2);background:rgba(124,58,237,.03);}
+    .org-icon{font-size:1.5rem;}
+    .org-info{}
+    .org-name{font-family:'Orbitron',sans-serif;font-size:.75rem;font-weight:700;color:#c0a0ff;}
+    .org-role{font-family:'Share Tech Mono',monospace;font-size:.6rem;color:#5a4a8a;letter-spacing:.08em;margin-top:.15rem;}
+
+    /* DOWNLOAD BTN */
+    .dl-wrap{position:relative;z-index:10;text-align:center;padding:0 0 5rem;}
+    .btn-dl{
+      font-family:'Orbitron',sans-serif;font-size:.75rem;font-weight:700;
+      letter-spacing:.2em;text-transform:uppercase;
+      padding:1rem 3rem;text-decoration:none;
+      background:linear-gradient(135deg,var(--cyan),var(--purple));color:#000;
+      clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);
+      display:inline-block;transition:all .3s;
+    }
+    .btn-dl:hover{box-shadow:var(--glow-c);transform:translateY(-3px);}
+
+    /* FOOTER */
+    footer{position:relative;z-index:10;padding:2rem 4rem;border-top:1px solid rgba(0,240,255,.08);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;}
+    .ft-brand{font-family:'Orbitron',sans-serif;font-size:1rem;font-weight:900;color:var(--cyan);text-shadow:var(--glow-c);text-decoration:none;letter-spacing:.2em;}
+    .ft-brand em{color:var(--pink);font-style:normal;}
+    .ft-links{display:flex;gap:1.5rem;list-style:none;}
+    .ft-links a{font-family:'Share Tech Mono',monospace;font-size:.65rem;color:#3a6070;text-decoration:none;letter-spacing:.1em;transition:color .25s;}
+    .ft-links a:hover{color:var(--cyan);}
+    .ft-copy{font-family:'Share Tech Mono',monospace;font-size:.62rem;color:#2a4050;letter-spacing:.1em;width:100%;text-align:center;margin-top:.5rem;}
+
+    /* REVEAL */
+    .rev{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease;}
+    .rev.on{opacity:1;transform:translateY(0);}
+
+    @media(max-width:900px){
+      nav{padding:.9rem 1.5rem;}.nav-menu{display:none;}
+      .cv-wrap{grid-template-columns:1fr;padding:1rem 6vw 4rem;}
+      .cv-left{max-width:400px;margin:0 auto;}
+      footer{padding:1.5rem 2rem;}
+    }
+  </style>
+</head>
+<body>
+<div id="cur"></div><div id="cur-dot"></div>
+<canvas id="bg-canvas"></canvas>
+<div class="grid-ov"></div>
+<div class="scanlines"></div>
+
+<div id="loader">
+  <div class="ld-logo">CV_LOAD</div>
+  <div class="ld-line"><div class="ld-fill"></div></div>
+  <div class="ld-status">loading curriculum vitae...</div>
+</div>
+
+<nav>
+  <a href="index.html" class="nav-brand">PORT<em>FOLIO</em></a>
+  <ul class="nav-menu">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="cv.html" class="active">CV</a></li>
+    <li><a href="gallery.html">Gallery</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+</nav>
+
+<div class="page-header">
+  <p class="ph-tag rev">// Curriculum Vitae</p>
+  <h1 class="ph-title rev">Data <span>Diri</span></h1>
+  <div class="ph-line rev"></div>
+</div>
+
+<div class="cv-wrap">
+  <!-- LEFT -->
+  <div class="cv-left">
+
+    <!-- PHOTO -->
+    <div class="photo-card rev">
+      <div class="photo-frame">
+        <div class="photo-ring"></div>
+        <div class="photo-ring2"></div>
+        <!--
+          CARA PAKAI FOTO:
+          Ganti <div class="photo-placeholder"> di bawah dengan:
+          <img src="foto-kamu.jpg" alt="Foto" class="photo-img"/>
+        -->
+        <img src="IMG-20251123-WA2244.jpg" alt="Foto" class="photo-img"/>
+      </div>
+      <div class="photo-name">Yoga Wahyu Syahputra</div>
+      <div class="photo-role">Pelajar · SMKN 3 BOGOR</div>
+    </div>
+
+    <!-- INFO PRIBADI -->
+    <div class="info-box rev">
+      <div class="ib-header"><div class="ib-dot"></div><div class="ib-title">Info Pribadi</div></div>
+      <div class="ib-body">
+        <div class="ib-row"><span class="ib-label">Kelas</span><span class="ib-val">XI TKJ 2</span></div>
+        <div class="ib-row"><span class="ib-label">Sekolah</span><span class="ib-val">SMK NEGERI 3 BOGOR</span></div>
+        <div class="ib-row"><span class="ib-label">Kota</span><span class="ib-val">Kota Bogor</span></div>
+        <div class="ib-row"><span class="ib-label">Email</span><span class="ib-val">masyoga2009@gmail.com</span></div>
+        <div class="ib-row"><span class="ib-label">No. HP</span><span class="ib-val">0859-0046-6555</span></div>
+      </div>
+    </div>
+
+
+    <!-- BAHASA -->
+    <div class="info-box rev">
+      <div class="ib-header"><div class="ib-dot"></div><div class="ib-title">Bahasa</div></div>
+      <div class="ib-body">
+        <div class="ib-row"><span class="ib-label">Indonesia</span><span class="ib-val" style="color:var(--cyan)">Jago Banget</span></div>
+        <div class="ib-row"><span class="ib-label">Inggris</span><span class="ib-val" style="color:var(--cyan)">Lumayan</span></div>
+        <div class="ib-row"><span class="ib-label">Jawa</span><span class="ib-val" style="color:var(--cyan)">Basic</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT -->
+  <div class="cv-right">
+
+    <!-- PENDIDIKAN -->
+    <div class="cv-section rev">
+      <div class="cs-header">
+        <span class="cs-icon">🎓</span>
+        <span class="cs-title">Riwayat Pendidikan</span>
+      </div>
+      <div class="cs-body">
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-year">2024 — Skrg</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">SMK NEGERI 3 KOTA BOGOR</div>
+              <div class="tl-place">Jurusan TKJ · Kota Bogor</div>
+              <div class="tl-desc">Izin fokus masa depan dulu sir</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">2021 — 2024</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">MTs NEGERI BOGOR KOTA BOGOR</div>
+              <div class="tl-place">Kota Bogor</div>
+              <div class="tl-desc">Alhamdulillah jadi rajin ngaji dan sholat</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">2015 — 2021</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">SD NEGERI KAWUNG LUWUK</div>
+              <div class="tl-place">Kota Bogor</div>
+              <div class="tl-desc">Menyelesaikan pendidikan dasar dengan prestasi memuaskan alhamdulillah.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MINAT -->
+    <div class="cv-section rev">
+      <div class="cs-header">
+        <span class="cs-icon">✨</span>
+        <span class="cs-title">Minat &amp; Hobi</span>
+      </div>
+      <div class="cs-body" style="display:flex;flex-wrap:wrap;gap:.6rem;">
+        <span style="font-family:'Share Tech Mono',monospace;font-size:.68rem;color:var(--cyan);padding:.4rem 1rem;border:1px solid rgba(0,240,255,.25);background:rgba(0,240,255,.04);clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%);">🎨 Main</span>
+        <span style="font-family:'Share Tech Mono',monospace;font-size:.68rem;color:var(--cyan);padding:.4rem 1rem;border:1px solid rgba(0,240,255,.25);background:rgba(0,240,255,.04);clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%);">📸 Menonton Film</span>
+        <span style="font-family:'Share Tech Mono',monospace;font-size:.68rem;color:var(--cyan);padding:.4rem 1rem;border:1px solid rgba(0,240,255,.25);background:rgba(0,240,255,.04);clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%);">💻 Ngedit</span>
+        <span style="font-family:'Share Tech Mono',monospace;font-size:.68rem;color:var(--cyan);padding:.4rem 1rem;border:1px solid rgba(0,240,255,.25);background:rgba(0,240,255,.04);clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%);">📚 Membaca Buku</span>
+        <span style="font-family:'Share Tech Mono',monospace;font-size:.68rem;color:var(--cyan);padding:.4rem 1rem;border:1px solid rgba(0,240,255,.25);background:rgba(0,240,255,.04);clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%);">🎮 Bermain Game</span>
+        <span style="font-family:'Share Tech Mono',monospace;font-size:.68rem;color:var(--cyan);padding:.4rem 1rem;border:1px solid rgba(0,240,255,.25);background:rgba(0,240,255,.04);clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%);">🎵 Mendengar Musik</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- DOWNLOAD -->
+<div class="dl-wrap rev">
+  <a href="#" onclick="window.print();return false;" class="btn-dl">⬇ Download / Print CV</a>
+</div>
+
+<footer>
+  <a href="index.html" class="ft-brand">PORT<em>FOLIO</em></a>
+  <ul class="ft-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="cv.html">CV</a></li>
+    <li><a href="gallery.html">Gallery</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+</footer>
+
+<script>
+window.addEventListener('load',()=>setTimeout(()=>document.getElementById('loader').classList.add('hide'),1600));
+const cur=document.getElementById('cur'),dot=document.getElementById('cur-dot');
+document.addEventListener('mousemove',e=>{cur.style.left=dot.style.left=e.clientX+'px';cur.style.top=dot.style.top=e.clientY+'px';});
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='36px';cur.style.height='36px';cur.style.borderColor='var(--pink)';});
+  el.addEventListener('mouseleave',()=>{cur.style.width='';cur.style.height='';cur.style.borderColor='';});
+});
+const cv2=document.getElementById('bg-canvas'),cx=cv2.getContext('2d');
+let W,H;function resize(){W=cv2.width=innerWidth;H=cv2.height=innerHeight;}resize();window.addEventListener('resize',resize);
+const pts=Array.from({length:60},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.2+.3,a:Math.random()*.4+.1,col:Math.random()>.5?'0,240,255':'255,45,120'}));
+function draw(){cx.clearRect(0,0,W,H);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;cx.beginPath();cx.arc(p.x,p.y,p.r,0,Math.PI*2);cx.fillStyle=`rgba(${p.col},${p.a})`;cx.fill();});requestAnimationFrame(draw);}draw();
+const revEls=document.querySelectorAll('.rev');
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on');});},{threshold:.1});
+revEls.forEach(el=>obs.observe(el));
+// animate skill bars when visible
+const bars=document.querySelectorAll('.sk-fill');
+const bObs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){const w=e.target.style.getPropertyValue('--w');e.target.style.width=(parseFloat(w)*100)+'%';e.target.classList.add('anim');}});},{threshold:.3});
+bars.forEach(b=>{b.style.width='0%';bObs.observe(b);});
+</script>
+</body>
+</html>
